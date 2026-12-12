@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compiler Pro — Portable C &amp; C++ IDE</title>
+  <link rel="stylesheet" href="vendor/codemirror.min.css" />
+  <link rel="stylesheet" href="vendor/show-hint.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header / Custom Titlebar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="Compiler Pro v2.3 — Portable Windows C & C++ IDE">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="24" height="20" viewBox="0 0 28 22" fill="none">
+              <rect x="1" y="1" width="26" height="20" rx="5" stroke="#3B5BDB" stroke-width="2" fill="#EEF2FF"/>
+              <path d="M10 7.5L6.5 11L10 14.5M18 7.5L21.5 11L18 14.5M15.2 6.5L12.8 15.5" stroke="#3B5BDB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Compiler Pro</span>
+          <span class="brand-version">v2.3</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="dropdown-wrap">
+          <button id="btn-lang" class="pill-btn pill-blue" title="Select C or C++ compiler">
+            <span id="lang-label">C</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div id="menu-lang" class="dropdown-menu hidden">
+            <button class="menu-item" data-lang="c">
+              <span class="lang-badge badge-c">C</span>
+              <span>C (GCC Portable)</span>
+            </button>
+            <button class="menu-item" data-lang="cpp">
+              <span class="lang-badge badge-cpp">C++</span>
+              <span>C++ (G++ Portable)</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-run" class="pill-btn pill-run" title="Compile & Run (F5 or Ctrl+Enter)">
+          <span id="run-label">Run</span>
+          <svg id="run-icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          <svg id="run-icon-stop" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="2"/>
+          </svg>
+        </button>
+
+        <button id="btn-check" class="icon-btn" title="Check syntax & warnings (F7)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2l1.88 1.88M14.12 3.88L16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/>
+            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>
+            <path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/>
+          </svg>
+        </button>
+
+        <button id="btn-theme" class="icon-btn" title="Toggle Light / Dark theme">
+          <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <div class="font-slider-wrap" title="Adjust Editor Font Size (or Ctrl + Mouse Wheel)">
+          <span class="font-slider-label">Aa</span>
+          <input id="top-font-slider" type="range" min="11" max="26" step="1" value="14" aria-label="Editor font size" />
+          <span id="top-font-value" class="font-size-val">14px</span>
+        </div>
+
+        <button id="btn-save" class="outline-btn" title="Save file (Ctrl+S)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span>Save</span>
+        </button>
+
+        <button id="btn-info" class="outline-btn" title="Portable Compiler Info">
+          <span id="info-badge-text">Portable</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btn-more" class="icon-btn" title="More compiler actions">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="12" cy="19" r="2"/>
+            </svg>
+          </button>
+          <div id="menu-more" class="dropdown-menu dropdown-menu-right hidden">
+            <div class="menu-sub-wrap">
+              <button id="btn-menu-view" class="menu-item menu-item-sub" type="button">
+                <span>View</span>
+                <span class="menu-arrow">▸</span>
+              </button>
+              <div id="menu-view-sub" class="dropdown-menu submenu-left hidden">
+                <button class="menu-item" data-view-panel="console">
+                  <span class="view-check">✓</span>
+                  <span>Console (Pinned)</span>
+                </button>
+                <button class="menu-item" data-view-panel="io">
+                  <span class="view-check" data-check-panel="io">✓</span>
+                  <span>I/O</span>
+                </button>
+                <button class="menu-item" data-view-panel="build">
+                  <span class="view-check" data-check-panel="build">✓</span>
+                  <span>Build Log</span>
+                </button>
+                <button class="menu-item" data-view-panel="debug">
+                  <span class="view-check" data-check-panel="debug">✓</span>
+                  <span>Debug</span>
+                </button>
+              </div>
+            </div>
+            <div class="menu-divider"></div>
+            <button class="menu-item" data-action="debug">Debug with GDB (F6)</button>
+            <button class="menu-item" data-action="check">Check Syntax Only (F7)</button>
+            <button class="menu-item" data-action="format">Format Code (Shift+Alt+F)</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" data-action="open-file">Open Local File... (Ctrl+O)</button>
+            <button class="menu-item" data-action="save-as">Save As... (Ctrl+Shift+S)</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" data-action="open-terminal">Open Portable CMD Terminal</button>
+            <button class="menu-item" data-action="open-projects">Open Projects Folder</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" data-action="settings">Compiler &amp; Editor Settings</button>
+            <button class="menu-item" data-action="shortcuts">Keyboard Shortcuts (F1)</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" data-action="check-updates">Check for Updates...</button>
+          </div>
+        </div>
+
+        <div class="win-controls" aria-label="Window controls">
+          <button id="win-min" class="win-btn" title="Minimize">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+              <line x1="2" y1="6" x2="10" y2="6"/>
+            </svg>
+          </button>
+          <button id="win-max" class="win-btn" title="Maximize">
+            <svg id="icon-win-max" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="2" y="2" width="8" height="8" rx="1"/>
+            </svg>
+            <svg id="icon-win-restore" class="hidden" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="2" y="3.5" width="6.5" height="6.5" rx="0.8"/>
+              <path d="M4 3.5V2.5A0.8 0.8 0 0 1 4.8 1.7H9.5A0.8 0.8 0 0 1 10.3 2.5V7.2A0.8 0.8 0 0 1 9.5 8H8.5"/>
+            </svg>
+          </button>
+          <button id="win-close" class="win-btn win-btn-close" title="Close">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/>
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Activity Bar -->
+      <aside class="activity-bar">
+        <div class="activity-top">
+          <button id="act-files" class="activity-btn" title="Project Files Explorer">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </button>
+          <button id="act-search" class="activity-btn" title="Find & Replace (Ctrl+F)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+        </div>
+        <div class="activity-bottom">
+          <button id="act-history" class="activity-btn" title="Run History">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 14"/>
+            </svg>
+          </button>
+          <button id="act-settings" class="activity-btn" title="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Collapsible Side Drawer (Explorer / History) -->
+      <aside id="side-drawer" class="side-drawer hidden">
+        <div id="drawer-files" class="drawer-section hidden">
+          <div class="drawer-header">
+            <span>PROJECT FILES</span>
+            <div class="drawer-actions">
+              <button id="btn-open-disk" class="mini-icon-btn" title="Open file from PC...">📂</button>
+              <button id="btn-new-project-file" class="mini-icon-btn" title="New file">+</button>
+              <button id="btn-refresh-files" class="mini-icon-btn" title="Refresh">↻</button>
+            </div>
+          </div>
+          <div id="project-files-list" class="drawer-list"></div>
+        </div>
+
+        <div id="drawer-history" class="drawer-section hidden">
+          <div class="drawer-header">
+            <span>RUN HISTORY</span>
+            <button id="btn-clear-history" class="mini-icon-btn" title="Clear history">🗑</button>
+          </div>
+          <div id="history-list" class="drawer-list"></div>
+        </div>
+      </aside>
+
+      <!-- Split Editor & Console Container -->
+      <div id="split-container" class="split-container">
+        <!-- Left Editor Pane -->
+        <section id="editor-pane" class="editor-pane">
+          <div class="tabs-bar">
+            <div id="tabs-list" class="tabs-list"></div>
+            <button id="btn-add-tab" class="tab-add-btn" title="New C/C++ Tab (Ctrl+N)">+</button>
+          </div>
+
+          <!-- Find / Replace Bar -->
+          <div id="find-bar" class="find-bar hidden">
+            <input id="find-input" type="text" placeholder="Find..." />
+            <input id="replace-input" type="text" placeholder="Replace..." />
+            <button id="btn-find-prev" class="find-btn" title="Previous">▲</button>
+            <button id="btn-find-next" class="find-btn" title="Next">▼</button>
+            <button id="btn-replace-one" class="find-btn">Replace</button>
+            <button id="btn-replace-all" class="find-btn">All</button>
+            <button id="btn-find-close" class="find-btn">✕</button>
+          </div>
+
+          <div id="editor-host" class="editor-host"></div>
+        </section>
+
+        <!-- Resizer -->
+        <div id="splitter" class="splitter" title="Drag to resize"></div>
+
+        <!-- Right Output Pane -->
+        <section id="output-pane" class="output-pane">
+          <div class="output-tabs-bar">
+            <div class="output-tabs-left">
+              <button class="output-tab active" data-panel="console">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <polyline points="7 10 10 13 7 16"/>
+                  <line x1="12" y1="16" x2="16" y2="16"/>
+                </svg>
+                <span>Console</span>
+              </button>
+              <button class="output-tab" data-panel="io">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <line x1="7" y1="9" x2="17" y2="9"/>
+                  <line x1="7" y1="13" x2="14" y2="13"/>
+                  <line x1="7" y1="17" x2="11" y2="17"/>
+                </svg>
+                <span>I/O</span>
+                <span class="output-tab-close" data-close-panel="io" title="Close I/O tab">×</span>
+              </button>
+              <button class="output-tab" data-panel="build">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+                <span>Build Log</span>
+                <span class="output-tab-close" data-close-panel="build" title="Close Build Log tab">×</span>
+              </button>
+              <button class="output-tab" data-panel="debug">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+                </svg>
+                <span>Debug</span>
+                <span class="output-tab-close" data-close-panel="debug" title="Close Debug tab">×</span>
+              </button>
+            </div>
+
+            <div class="output-tabs-right">
+              <span id="exec-time" class="exec-time"></span>
+              <span id="exec-badge" class="exec-badge hidden"></span>
+              <button id="btn-clear-console" class="mini-icon-btn" title="Clear Console">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <path d="M10 11v6M14 11v6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Console Panel -->
+          <div id="panel-console" class="output-panel active">
+            <div id="console-output" class="console-output">
+              <div class="console-placeholder">Click <strong>Run</strong> (or press <strong>F5</strong> / <strong>Ctrl+Enter</strong>) to compile and execute your code.</div>
+            </div>
+            <div id="interactive-stdin-bar" class="interactive-stdin-bar hidden">
+              <span class="stdin-prompt">&gt;</span>
+              <input id="interactive-stdin-input" type="text" placeholder="Program is running — type input and press Enter..." />
+              <button id="btn-send-stdin" class="stdin-btn">Send</button>
+              <button id="btn-send-eof" class="stdin-btn stdin-btn-muted" title="Send EOF (close stdin)">EOF</button>
+            </div>
+          </div>
+
+          <!-- I/O Stdin & Args Panel -->
+          <div id="panel-io" class="output-panel">
+            <div class="cli-args-box">
+              <label for="cli-args-input">Command-Line Arguments (<code>argc / argv</code>)</label>
+              <input id="cli-args-input" type="text" placeholder='e.g. --count 5 "hello world"' />
+            </div>
+            <div class="io-header">
+              <span>Standard Input (<code>stdin</code>)</span>
+              <button id="btn-clear-stdin" class="text-btn">Clear</button>
+            </div>
+            <p class="io-hint">Enter input lines before clicking <strong>Run</strong> (used by <code>scanf</code>, <code>cin</code>, <code>fgets</code>, <code>getline</code>). Leave blank to type interactively in Console while running.</p>
+            <textarea id="stdin-textarea" class="stdin-textarea" placeholder="Example:&#10;5&#10;10 20"></textarea>
+          </div>
+
+          <!-- Build Log Panel -->
+          <div id="panel-build" class="output-panel">
+            <div id="build-log-content" class="build-log-content">
+              <div class="console-placeholder">No build run yet.</div>
+            </div>
+          </div>
+
+          <!-- Debug Panel (GDB) -->
+          <div id="panel-debug" class="output-panel">
+            <div class="debug-toolbar">
+              <button id="dbg-start" class="dbg-btn dbg-btn-primary" title="Start GDB Debugging (F6)">▶ Debug</button>
+              <button id="dbg-continue" class="dbg-btn" disabled title="Continue (F8)">Continue</button>
+              <button id="dbg-next" class="dbg-btn" disabled title="Step Over (F10)">Step Over</button>
+              <button id="dbg-step" class="dbg-btn" disabled title="Step Into (F11)">Step Into</button>
+              <button id="dbg-finish" class="dbg-btn" disabled title="Step Out">Step Out</button>
+              <button id="dbg-stop" class="dbg-btn dbg-btn-danger" disabled title="Stop Debugger">■ Stop</button>
+            </div>
+            <div id="dbg-status-banner" class="dbg-status">Click the line-number gutter to toggle breakpoints, then press <strong>▶ Debug (F6)</strong>.</div>
+            <div class="dbg-eval-row">
+              <input id="dbg-eval-input" type="text" placeholder="Watch / evaluate expression (e.g. a + b, *ptr) & press Enter..." disabled />
+              <button id="dbg-eval-btn" class="dbg-btn" disabled>Eval</button>
+            </div>
+            <div id="dbg-eval-out" class="dbg-eval-out hidden"></div>
+            <div class="dbg-sections">
+              <div class="dbg-section">
+                <div class="dbg-sec-title">LOCAL VARIABLES</div>
+                <div id="dbg-locals" class="dbg-list"><div class="console-placeholder">No active debug session.</div></div>
+              </div>
+              <div class="dbg-section">
+                <div class="dbg-sec-title">CALL STACK</div>
+                <div id="dbg-stack" class="dbg-list"><div class="console-placeholder">No active debug session.</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="status-state" class="status-item status-ready">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          <span id="status-text">Ready</span>
+        </span>
+        <button id="btn-terminal" class="status-btn" title="Open Portable Windows Terminal (with gcc/g++ on PATH)">
+          <span>&gt;_ Terminal</span>
+        </button>
+        <span id="status-cursor" class="status-item status-muted">Ln 1, Col 1</span>
+      </div>
+
+      <div class="status-center" title="Compiler Pro — Akash Dapke">
+        Made with <span class="credit-heart">❤️</span> by <strong>Akash Dapke</strong>
+      </div>
+
+      <div class="status-right">
+        <button id="btn-status-theme" class="status-btn" title="Switch Light / Dark theme">
+          <span id="status-theme-label">Light ⇄</span>
+        </button>
+        <span id="status-compiler" class="status-item status-muted">GCC Portable</span>
+        <span class="status-item status-offline" title="100% offline & portable — no internet or installation required">
+          <span>Offline Ready</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Compiler &amp; Editor Settings</h3>
+        <button class="modal-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="set-c-std">C Language Standard</label>
+          <select id="set-c-std">
+            <option value="c11">C11 (-std=c11)</option>
+            <option value="c17" selected>C17 (-std=c17)</option>
+            <option value="c23">C23 (-std=c23)</option>
+            <option value="c99">C99 (-std=c99)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="set-cpp-std">C++ Language Standard</label>
+          <select id="set-cpp-std">
+            <option value="c++17">C++17 (-std=c++17)</option>
+            <option value="c++20" selected>C++20 (-std=c++20)</option>
+            <option value="c++23">C++23 (-std=c++23)</option>
+            <option value="c++14">C++14 (-std=c++14)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="set-flags">Extra Compiler Flags</label>
+          <input id="set-flags" type="text" value="-Wall -Wextra" placeholder="-Wall -Wextra -O2" />
+        </div>
+        <div class="form-row-2col">
+          <div class="form-row">
+            <label for="set-font-size">Font Size (px)</label>
+            <input id="set-font-size" type="number" min="11" max="26" value="14" />
+          </div>
+          <div class="form-row">
+            <label for="set-tab-size">Tab Size</label>
+            <select id="set-tab-size">
+              <option value="2">2 spaces</option>
+              <option value="4" selected>4 spaces</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="set-timeout">Execution Timeout (Infinite-Loop Guard)</label>
+          <select id="set-timeout">
+            <option value="0" selected>Off (Manual Stop)</option>
+            <option value="10">10 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+        <div class="form-row checkbox-row">
+          <input id="set-highlight-errors" type="checkbox" checked />
+          <label for="set-highlight-errors">Highlight compiler errors &amp; warnings in editor</label>
+        </div>
+        <div class="form-row checkbox-row">
+          <input id="set-autocomplete" type="checkbox" checked />
+          <label for="set-autocomplete">Auto-trigger C/C++ autocomplete while typing</label>
+        </div>
+        <div class="form-row checkbox-row">
+          <input id="set-multi-file" type="checkbox" />
+          <label for="set-multi-file">Compile &amp; link all open source tabs together (Multi-file project)</label>
+        </div>
+        <div class="form-row checkbox-row">
+          <input id="set-low-end" type="checkbox" checked />
+          <label for="set-low-end">Low-End PC Mode (Low RAM / Disable GPU, restart to apply)</label>
+        </div>
+        <div class="form-row checkbox-row">
+          <input id="set-static" type="checkbox" />
+          <label for="set-static">Static link executables (-static) — slower compile, larger temp binary</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="pill-btn pill-blue">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="modal-info" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Portable C &amp; C++ Environment</h3>
+        <button class="modal-close" data-close="modal-info">✕</button>
+      </div>
+      <div class="modal-body" id="info-modal-body">
+        Loading compiler details...
+      </div>
+      <div class="modal-footer">
+        <button id="btn-info-check-update" class="outline-btn">Check for Updates</button>
+        <button class="pill-btn pill-blue" data-close="modal-info">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Modal -->
+  <div id="modal-update" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>Software Update</h3>
+        <button class="modal-close" data-close="modal-update">✕</button>
+      </div>
+      <div class="modal-body" id="update-modal-body">
+        <div id="update-status-text" style="font-size:13px;line-height:1.5;color:var(--text);">Checking GitHub Releases...</div>
+        <div id="update-notes-box" class="update-notes hidden"></div>
+        <div id="update-progress-wrap" class="update-progress-wrap hidden">
+          <div class="update-progress-track">
+            <div id="update-progress-bar" class="update-progress-bar" style="width:0%"></div>
+          </div>
+          <div id="update-progress-label" class="update-progress-label">0%</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-update-github" class="outline-btn hidden">View Release</button>
+        <button class="outline-btn" data-close="modal-update">Close</button>
+        <button id="btn-update-install" class="pill-btn pill-blue hidden">Download &amp; Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename / New File Modal -->
+  <div id="modal-rename" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="rename-title">New File</h3>
+        <button class="modal-close" data-close="modal-rename">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="rename-input">File Name (use .c, .cpp, .h, or .hpp)</label>
+          <input id="rename-input" type="text" placeholder="Main.cpp" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-rename-confirm" class="pill-btn pill-blue">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Confirm Modal -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>Unsaved Changes</h3>
+        <button id="btn-confirm-cancel-x" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="line-height:1.5;color:var(--text);">You have unsaved changes. Save before closing?</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-discard" class="outline-btn">Don't Save</button>
+        <button id="btn-confirm-cancel" class="outline-btn">Cancel</button>
+        <button id="btn-confirm-save" class="pill-btn pill-blue">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Go to Line Modal -->
+  <div id="modal-gotoline" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3>Go to Line</h3>
+        <button class="modal-close" data-close="modal-gotoline">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="gotoline-input">Line Number (1 - <span id="gotoline-max">1</span>)</label>
+          <input id="gotoline-input" type="number" min="1" value="1" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-gotoline-go" class="pill-btn pill-blue">Go</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="modal-shortcuts" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3>Keyboard Shortcuts</h3>
+        <button class="modal-close" data-close="modal-shortcuts">✕</button>
+      </div>
+      <div class="modal-body shortcuts-body" id="shortcuts-body"></div>
+      <div class="modal-footer">
+        <button class="pill-btn pill-blue" data-close="modal-shortcuts">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Editor Context Menu -->
+  <div id="editor-ctx-menu" class="ctx-menu hidden"></div>
+
+  <script src="vendor/codemirror.min.js"></script>
+  <script src="vendor/clike.min.js"></script>
+  <script src="vendor/matchbrackets.min.js"></script>
+  <script src="vendor/closebrackets.min.js"></script>
+  <script src="vendor/active-line.min.js"></script>
+  <script src="vendor/searchcursor.min.js"></script>
+  <script src="vendor/comment.min.js"></script>
+  <script src="vendor/show-hint.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

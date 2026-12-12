@@ -1,0 +1,27 @@
+[package]
+name = "compiler-pro"
+version = "2.3.0"
+edition = "2021"
+description = "Portable Windows C & C++ Compiler IDE"
+
+[[bin]]
+name = "CompilerPro"
+path = "src/main.rs"
+
+[dependencies]
+tao = "0.38"
+wry = "0.58"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rfd = "0.18"
+clipboard-win = "5.5"
+ureq = { version = "2.10", default-features = false, features = ["tls", "native-tls"] }
+sha2 = "0.10"
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

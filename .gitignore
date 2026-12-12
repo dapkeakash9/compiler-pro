@@ -1,0 +1,16 @@
+# Build outputs & binaries
+*.exe
+source/target/
+
+# Bundled portable toolchain & runtime data
+compiler/
+portable_data/
+backups/
+
+# NSIS bundled tool (large third-party binary)
+source/tools/
+
+# Local update manifest & OS/editor clutter
+version.json
+Thumbs.db
+.DS_Store
