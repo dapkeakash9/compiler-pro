@@ -2216,7 +2216,7 @@ fn main() {
     let window_icon = Icon::from_rgba(ICON_64_RGBA.to_vec(), 64, 64).ok();
 
     let window = WindowBuilder::new()
-        .with_title("Compiler Pro v2.3 — Portable C & C++ IDE")
+        .with_title("Compiler Pro v2.3.1 — Portable C & C++ IDE")
         .with_window_icon(window_icon)
         .with_decorations(false)
         .with_undecorated_shadow(true)

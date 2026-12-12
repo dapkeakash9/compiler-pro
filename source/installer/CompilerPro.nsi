@@ -7,7 +7,7 @@ SetCompressor /SOLID lzma
 
 !define APP_NAME "Compiler Pro"
 !ifndef APP_VERSION
-  !define APP_VERSION "2.3.0"
+  !define APP_VERSION "2.3.1"
 !endif
 !define APP_PUBLISHER "Akash Dapke"
 !define APP_EXE "CompilerPro.exe"
@@ -19,10 +19,10 @@ InstallDir "$LOCALAPPDATA\Programs\Compiler Pro"
 InstallDirRegKey HKCU "Software\CompilerPro" "InstallDir"
 BrandingText "Compiler Pro - Made by Akash Dapke"
 
-VIProductVersion "2.3.0.0"
+VIProductVersion "2.3.1.0"
 VIAddVersionKey "ProductName" "${APP_NAME} Setup"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
-VIAddVersionKey "FileDescription" "Compiler Pro v2.3 - Portable C & C++ IDE Installer"
+VIAddVersionKey "FileDescription" "Compiler Pro v2.3.1 - Portable C & C++ IDE Installer"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "LegalCopyright" "Made with love by Akash Dapke"
@@ -31,7 +31,7 @@ VIAddVersionKey "LegalCopyright" "Made with love by Akash Dapke"
 !define MUI_UNICON "..\assets\app.ico"
 !define MUI_ABORTWARNING
 
-!define MUI_WELCOMEPAGE_TITLE "Welcome to Compiler Pro v2.3 Setup"
+!define MUI_WELCOMEPAGE_TITLE "Welcome to Compiler Pro v2.3.1 Setup"
 !define MUI_WELCOMEPAGE_TEXT "This wizard will install Compiler Pro (C & C++ IDE with bundled GCC/G++ 16.2.0) on your computer.$\r$\n$\r$\nNo separate compiler setup or VC++ Redistributable is required.$\r$\n$\r$\nMade with love by Akash Dapke.$\r$\n$\r$\nClick Next to continue."
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"

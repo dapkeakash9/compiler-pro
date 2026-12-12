@@ -13,7 +13,7 @@
     <!-- Top Header / Custom Titlebar -->
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand" title="Compiler Pro v2.3 — Portable Windows C & C++ IDE">
+        <div class="brand" title="Compiler Pro v2.3.1 — Portable Windows C & C++ IDE">
           <span class="brand-icon" aria-hidden="true">
             <svg width="24" height="20" viewBox="0 0 28 22" fill="none">
               <rect x="1" y="1" width="26" height="20" rx="5" stroke="#3B5BDB" stroke-width="2" fill="#EEF2FF"/>
@@ -21,7 +21,7 @@
             </svg>
           </span>
           <span class="brand-name">Compiler Pro</span>
-          <span class="brand-version">v2.3</span>
+          <span class="brand-version">v2.3.1</span>
         </div>
       </div>
 
@@ -446,6 +446,23 @@
               <option value="2">2 spaces</option>
               <option value="4" selected>4 spaces</option>
             </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Theme Color Palette</label>
+          <div class="palette-picker">
+            <div id="set-palette-swatches" class="palette-swatches">
+              <button type="button" class="palette-swatch active" data-palette="blue" style="background:#2563eb;" title="Default Blue"></button>
+              <button type="button" class="palette-swatch" data-palette="emerald" style="background:#059669;" title="Emerald Green"></button>
+              <button type="button" class="palette-swatch" data-palette="violet" style="background:#7c3aed;" title="Violet Purple"></button>
+              <button type="button" class="palette-swatch" data-palette="rose" style="background:#e11d48;" title="Rose Crimson"></button>
+              <button type="button" class="palette-swatch" data-palette="amber" style="background:#d97706;" title="Amber Orange"></button>
+              <button type="button" class="palette-swatch" data-palette="teal" style="background:#0d9488;" title="Teal Cyan"></button>
+            </div>
+            <label class="palette-custom-wrap" title="Pick custom accent color">
+              <input id="set-accent-custom" type="color" value="#2563eb" />
+              <span>Custom</span>
+            </label>
           </div>
         </div>
         <div class="form-row">

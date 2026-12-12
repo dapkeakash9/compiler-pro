@@ -83,7 +83,9 @@ int main() {
       highlightErrors: true,
       autocomplete: true,
       multiFile: false,
-      timeoutSecs: 0
+      timeoutSecs: 0,
+      accentPalette: "blue",
+      accentCustom: "#2563eb"
     },
     history: [],
     compilerInfo: null,
@@ -157,12 +159,54 @@ int main() {
     }, 350);
   }
 
+  const ACCENT_PALETTES = {
+    blue:    { light: "#2563eb", lightHover: "#1d4ed8", brandLight: "#3b5bdb", dark: "#3b82f6", darkHover: "#2563eb", brandDark: "#60a5fa" },
+    emerald: { light: "#059669", lightHover: "#047857", brandLight: "#059669", dark: "#10b981", darkHover: "#059669", brandDark: "#34d399" },
+    violet:  { light: "#7c3aed", lightHover: "#6d28d9", brandLight: "#7c3aed", dark: "#8b5cf6", darkHover: "#7c3aed", brandDark: "#a78bfa" },
+    rose:    { light: "#e11d48", lightHover: "#be123c", brandLight: "#e11d48", dark: "#f43f5e", darkHover: "#e11d48", brandDark: "#fb7185" },
+    amber:   { light: "#d97706", lightHover: "#b45309", brandLight: "#d97706", dark: "#f59e0b", darkHover: "#d97706", brandDark: "#fbbf24" },
+    teal:    { light: "#0d9488", lightHover: "#0f766e", brandLight: "#0d9488", dark: "#14b8a6", darkHover: "#0d9488", brandDark: "#2dd4bf" }
+  };
+
+  function applyAccentPalette() {
+    const root = document.documentElement;
+    const isDark = state.theme === "dark";
+    const palKey = state.settings.accentPalette || "blue";
+
+    if (palKey === "custom") {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(state.settings.accentCustom || "") ? state.settings.accentCustom : "#2563eb";
+      root.style.setProperty("--blue", hex);
+      root.style.setProperty("--blue-hover", `color-mix(in srgb, ${hex} 84%, #000000)`);
+      root.style.setProperty("--brand", isDark ? `color-mix(in srgb, ${hex} 82%, #ffffff)` : hex);
+    } else {
+      const p = ACCENT_PALETTES[palKey] || ACCENT_PALETTES.blue;
+      root.style.setProperty("--blue", isDark ? p.dark : p.light);
+      root.style.setProperty("--blue-hover", isDark ? p.darkHover : p.lightHover);
+      root.style.setProperty("--brand", isDark ? p.brandDark : p.brandLight);
+    }
+    syncPaletteUI();
+  }
+
+  function syncPaletteUI() {
+    const palKey = state.settings.accentPalette || "blue";
+    document.querySelectorAll("#set-palette-swatches .palette-swatch").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.palette === palKey);
+    });
+    if ($("set-accent-custom")) {
+      const customHex = palKey === "custom"
+        ? (state.settings.accentCustom || "#2563eb")
+        : ((ACCENT_PALETTES[palKey] || ACCENT_PALETTES.blue).light);
+      $("set-accent-custom").value = customHex;
+    }
+  }
+
   function applyTheme(theme) {
     state.theme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", state.theme);
     $("icon-sun").classList.toggle("hidden", state.theme === "dark");
     $("icon-moon").classList.toggle("hidden", state.theme === "light");
     $("status-theme-label").textContent = state.theme === "dark" ? "Dark ⇄" : "Light ⇄";
+    applyAccentPalette();
   }
 
   function applyEditorSettings() {
@@ -1431,6 +1475,7 @@ int main() {
         renderTabs();
         renderOutputTabs();
         renderBreakpoints();
+        applyAccentPalette();
         updateLanguageUI(activeTab().lang);
         $("info-badge-text").textContent = msg.compiler.found ? msg.compiler.gcc_short : "No Compiler";
         if (!msg.compiler.found) {
@@ -2144,6 +2189,21 @@ int main() {
       btn.addEventListener("click", () => $(btn.dataset.close).classList.add("hidden"));
     });
 
+    document.querySelectorAll("#set-palette-swatches .palette-swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.settings.accentPalette = btn.dataset.palette;
+        applyAccentPalette();
+        scheduleSaveState();
+      });
+    });
+
+    $("set-accent-custom").addEventListener("input", (e) => {
+      state.settings.accentPalette = "custom";
+      state.settings.accentCustom = e.target.value;
+      applyAccentPalette();
+      scheduleSaveState();
+    });
+
     $("btn-save-settings").addEventListener("click", () => {
       state.settings.cStd = $("set-c-std").value;
       state.settings.cppStd = $("set-cpp-std").value;
@@ -2167,7 +2227,7 @@ int main() {
       const c = state.compilerInfo || {};
       $("info-modal-body").innerHTML = `
         <div class="info-kv" style="text-align:center;padding:10px 12px;">
-          <span style="font-size:13.5px;font-weight:700;color:var(--brand);">Compiler Pro v2.3</span>
+          <span style="font-size:13.5px;font-weight:700;color:var(--brand);">Compiler Pro v2.3.1</span>
           <span style="font-size:12.5px;font-weight:600;color:var(--text);">Made with ❤️ by Akash Dapke</span>
         </div>
         <div class="info-kv"><span class="k">GCC (C Compiler)</span><span class="v">${escapeHtml(c.gcc_version || "Not found")}</span></div>
@@ -2393,6 +2453,7 @@ int main() {
     $("set-multi-file").checked = !!state.settings.multiFile;
     $("set-low-end").checked = state.settings.lowEndMode !== false;
     $("set-static").checked = !!state.settings.staticLink;
+    syncPaletteUI();
     $("modal-settings").classList.remove("hidden");
   }
 
