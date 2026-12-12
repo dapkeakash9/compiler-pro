@@ -6,13 +6,15 @@ SetCompressor /SOLID lzma
 !include "MUI2.nsh"
 
 !define APP_NAME "Compiler Pro"
-!define APP_VERSION "2.3.0"
+!ifndef APP_VERSION
+  !define APP_VERSION "2.3.0"
+!endif
 !define APP_PUBLISHER "Akash Dapke"
 !define APP_EXE "CompilerPro.exe"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CompilerPro"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "..\..\CompilerPro-Setup.exe"
+OutFile "..\..\CompilerPro-Setup_v${APP_VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\Compiler Pro"
 InstallDirRegKey HKCU "Software\CompilerPro" "InstallDir"
 BrandingText "Compiler Pro - Made by Akash Dapke"
