@@ -1,6 +1,7 @@
 # Build outputs & binaries
 *.exe
 source/target/
+source_cpui/target/
 
 # Bundled portable toolchain & runtime data
 compiler/
