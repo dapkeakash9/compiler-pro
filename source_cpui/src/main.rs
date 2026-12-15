@@ -30,8 +30,7 @@ fn main() -> Result<(), cpui::Error> {
     let (win_w, win_h) = app.last_window_size;
     let win_max = app.last_window_maximized;
 
-    let title = format!("Compiler Pro v{} — Portable C & C++ IDE", backend::APP_VERSION);
-    let mut options = Options::new(title)
+    let mut options = Options::new("Compiler Pro")
         .size(win_w.max(820), win_h.max(520))
         .min_size(820, 520)
         .centered()
